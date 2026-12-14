@@ -20,7 +20,7 @@ and the plugin does nothing.
 ## Install
 
 ```sh
-opencode plugin add github:<you>/opencode-codex-image   # once published
+opencode plugin add github:sofianbll/opencode-codex-image
 # or, locally, in opencode.jsonc:  "plugins": ["/absolute/path/to/opencode-codex-image"]
 ```
 

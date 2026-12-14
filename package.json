@@ -4,8 +4,22 @@
   "description": "OpenCode 2 plugin: keep gpt-image-2 selectable on the ChatGPT (Codex) login.",
   "type": "module",
   "main": "./index.js",
-  "exports": { ".": "./index.js" },
-  "files": ["index.js", "README.md", "LICENSE"],
-  "keywords": ["opencode", "opencode-plugin", "gpt-image-2", "chatgpt", "codex"],
-  "license": "MIT"
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "gpt-image-2",
+    "chatgpt",
+    "codex"
+  ],
+  "license": "MIT",
+  "repository": "github:sofianbll/opencode-codex-image",
+  "homepage": "https://github.com/sofianbll/opencode-codex-image#readme"
 }
