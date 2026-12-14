@@ -18,7 +18,7 @@
 > The logo above was generated with this plugin, from the OpenChamber chat, on a ChatGPT plan, in the style of the
 > Codex app icon. The generated image sat on a white background; the background was then removed with a flood fill
 > so the logo works on light and dark pages (the backend's own transparent mode leaves a rough halo, see
-> [limits](#limits-and-honest-caveats)).
+> [tip](#tip-transparent-logos-and-rough-edges)).
 
 ---
 
@@ -30,11 +30,12 @@
 4. [Use it](#use-it)
 5. [What the Codex image backend really does](#what-the-codex-image-backend-really-does)
 6. [Choosing the image size (important)](#choosing-the-image-size-important)
-7. [How it works](#how-it-works)
-8. [Troubleshooting](#troubleshooting)
-9. [Limits and honest caveats](#limits-and-honest-caveats)
-10. [Test it yourself](#test-it-yourself)
-11. [Uninstall](#uninstall)
+7. [Tip: transparent logos and rough edges](#tip-transparent-logos-and-rough-edges)
+8. [How it works](#how-it-works)
+9. [Troubleshooting](#troubleshooting)
+10. [Limits and honest caveats](#limits-and-honest-caveats)
+11. [Test it yourself](#test-it-yourself)
+12. [Uninstall](#uninstall)
 
 ---
 
@@ -160,6 +161,65 @@ Pixel counts stay around 1.5 million: the backend keeps the ratio and picks the 
 > adds this sentence for you through its own `gpt_imagegen` tool. It is a separate tool, not the OpenChamber picker.
 > Both can live side by side.
 
+## Tip: transparent logos and rough edges
+
+`background: "transparent"` works, but the **edge of the cut-out is damaged**: a grey halo and noise around the shape.
+We saw it on the logo of this very repo. Same prompt, two runs:
+
+| Run | What we asked | Result |
+|---|---|---|
+| 1 | "transparent background around the cloud" | Real transparency, but a **rough, noisy halo** around the whole shape. Not usable. |
+| 2 | "solid pure white background, fully opaque" | **Clean edges.** Then the white was removed afterwards (below). Used as the logo. |
+
+So for a logo, an icon or a sticker: **generate on a plain white background, then remove the white yourself.** You can
+ask your agent to do it with [Pillow](https://python-pillow.org/) (a standard Python image library). Copy this to it:
+
+> Remove the plain white background of `logo-white.png` (white connected to the image border only), keep the shape's
+> edge clean, and save a transparent PNG as `logo.png`. Use Pillow in a throwaway virtual environment, then show me
+> the result on a dark and on a light background.
+
+<details>
+<summary>The script our agent used (about 20 lines, tested on the logo of this repo)</summary>
+
+```python
+"""Remove a plain white background connected to the image border. Usage: python remove_white_bg.py in.png out.png"""
+import sys
+from collections import deque
+from PIL import Image, ImageFilter
+
+src, out = sys.argv[1], sys.argv[2]
+im = Image.open(src).convert("RGBA")
+w, h = im.size
+px = im.load()
+is_bg = lambda x, y: min(px[x, y][:3]) >= 238  # near white on every channel
+
+seen = bytearray(w * h)
+queue = deque([(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)])
+while queue:
+    x, y = queue.popleft()
+    if 0 <= x < w and 0 <= y < h and not seen[y * w + x] and is_bg(x, y):
+        seen[y * w + x] = 1
+        queue.extend(((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+
+alpha = Image.new("L", (w, h), 255)
+alpha.putdata([0 if seen[i] else 255 for i in range(w * h)])
+# erode by 1 px to drop the light fringe, then soften the edge slightly
+im.putalpha(alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8)))
+im.save(out)
+```
+
+Install Pillow in a throwaway environment so nothing touches your system:
+
+```sh
+python3 -m venv /tmp/imgenv && /tmp/imgenv/bin/pip install pillow
+/tmp/imgenv/bin/python remove_white_bg.py logo-white.png logo.png
+```
+
+Limit: it removes white that touches the border. A white part **inside** the shape is kept (which is what you want
+for a white glyph), but a design with a white area that reaches the border would lose it.
+
+</details>
+
 ## How it works
 
 ```mermaid
@@ -208,7 +268,7 @@ active OpenAI connection and only looks at its type; the image request itself is
 - **Your quota.** Images use your ChatGPT plan quota. OpenAI's terms of use apply to how you use it.
 - **One model, fixed behavior.** Size, quality and count are chosen by the backend, as shown above.
 - **Transparent backgrounds have rough edges.** `background: "transparent"` returns a real RGBA PNG, but the cut-out
-  edge can show a faint halo or noise. For a clean cut-out, generate on a plain white background and remove it yourself.
+  edge can show a faint halo or noise. See the [tip](#tip-transparent-logos-and-rough-edges).
 - **A short blank at startup.** For about 3 seconds after OpenCode starts, image requests can answer "Model not found".
 - **Tested on OpenCode 2.5.1** only. It uses the documented plugin API (`ctx.provider.transform`).
 
