@@ -5,7 +5,7 @@
 set -e
 # Re-run in an empty environment so no OPENCODE_* / OpenChamber variable leaks into the throwaway server.
 if [ -z "$CLEAN" ]; then
-  exec env -i CLEAN=1 CONTROL="$CONTROL" OC="$OC" PORT="$PORT" PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$HOME" sh "$0"
+  exec env -i CLEAN=1 CONTROL="$CONTROL" OC="$OC" PORT="$PORT" SPEC="$SPEC" PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin HOME="$HOME" sh "$0"
 fi
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 OC=${OC:-opencode}
@@ -16,7 +16,7 @@ ROOT=$(mktemp -d)
 export HOME=$ROOT/home XDG_DATA_HOME=$ROOT/data XDG_CONFIG_HOME=$ROOT/config XDG_CACHE_HOME=$ROOT/cache XDG_STATE_HOME=$ROOT/state
 mkdir -p "$HOME" "$XDG_CONFIG_HOME/opencode" "$ROOT/project" && cd "$ROOT/project" && git init -q
 if [ "$CONTROL" = 1 ]; then echo '{}' > "$XDG_CONFIG_HOME/opencode/opencode.jsonc"
-else echo "{\"plugins\":[\"$HERE\"]}" > "$XDG_CONFIG_HOME/opencode/opencode.jsonc"; fi
+else echo "{\"plugins\":[\"${SPEC:-$HERE}\"]}" > "$XDG_CONFIG_HOME/opencode/opencode.jsonc"; fi # SPEC=github:owner/repo tests an install from the link
 
 start() {
   $OC serve --hostname 127.0.0.1 --port $PORT > "$ROOT/serve.log" 2>&1 &
