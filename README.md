@@ -15,7 +15,10 @@
   <img alt="Dependencies: none" src="https://img.shields.io/badge/dependencies-0-success.svg" />
 </p>
 
-> The logo above was generated with this plugin, from the OpenChamber chat, on a ChatGPT plan.
+> The logo above was generated with this plugin, from the OpenChamber chat, on a ChatGPT plan, in the style of the
+> Codex app icon. The generated image sat on a white background; the background was then removed with a flood fill
+> so the logo works on light and dark pages (the backend's own transparent mode leaves a rough halo, see
+> [limits](#limits-and-honest-caveats)).
 
 ---
 
@@ -204,6 +207,8 @@ active OpenAI connection and only looks at its type; the image request itself is
   and OpenCode says the Codex legacy sign-in will probably be removed one day.
 - **Your quota.** Images use your ChatGPT plan quota. OpenAI's terms of use apply to how you use it.
 - **One model, fixed behavior.** Size, quality and count are chosen by the backend, as shown above.
+- **Transparent backgrounds have rough edges.** `background: "transparent"` returns a real RGBA PNG, but the cut-out
+  edge can show a faint halo or noise. For a clean cut-out, generate on a plain white background and remove it yourself.
 - **A short blank at startup.** For about 3 seconds after OpenCode starts, image requests can answer "Model not found".
 - **Tested on OpenCode 2.5.1** only. It uses the documented plugin API (`ctx.provider.transform`).
 
